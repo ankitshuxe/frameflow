@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameFlow Settings</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    header {
+      max-width: 1080px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #0b1120;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    label { font-size: 13px; font-weight: 500; }
+    .val { font-size: 12px; color: var(--accent); font-weight: 600; min-width: 44px; text-align: right; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    input[type="color"] {
+      width: 44px; height: 30px; border: 1px solid var(--border);
+      border-radius: 6px; background: transparent; cursor: pointer; padding: 0;
+    }
+    select, input[type="text"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .seg {
+      display: flex;
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+      border: 1px solid var(--border);
+    }
+    .seg button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #0b1120;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .9; }
+    .btn-primary { background: var(--accent); color: #0b1120; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,.15); color: var(--danger); border: 1px solid rgba(239,68,68,.3); }
+    .toggle {
+      position: relative; width: 42px; height: 24px; display: inline-block;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 24px; transition: .2s;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 2px; top: 2px;
+      background: var(--muted); border-radius: 50%; transition: .2s;
+    }
+    .toggle input:checked + .slider { background: var(--accent-2); border-color: var(--accent); }
+    .toggle input:checked + .slider:before { transform: translateX(18px); background: #fff; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .preview-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #060b16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .preview-win {
+      position: absolute;
+      background: #1e293b;
+      border: 1px solid #334155;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      transition: all .15s ease;
+    }
+    .preview-win.focused {
+      background: #24344d;
+      color: var(--text);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip button {
+      background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0;
+    }
+    .win-list {
+      max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px;
+    }
+    .win-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--panel-2); padding: 6px 10px; border-radius: 8px; font-size: 12px;
+    }
+    .win-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+    .kbd {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 5px; padding: 2px 6px; font-size: 11px; font-family: Consolas, monospace;
+    }
+    .status { font-size: 12px; color: var(--success); opacity: 0; transition: opacity .2s; }
+    .status.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">FF</div>
+      <div>
+        <h1>FrameFlow</h1>
+        <div class="subtitle">Komorebi-style Windows Tiling Manager • Live Adjustable</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="status" class="status">Saved!</span>
+      <button class="btn btn-secondary" onclick="retileNow()">Retile Now</button>
+      <button class="btn btn-danger" onclick="resetDefaults()">Reset</button>
+      <button class="btn btn-primary" onclick="saveConfig(true)">Save Config</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div>
+      <div class="card">
+        <h2>General &amp; Layout</h2>
+        <div class="row">
+          <label>Enable Auto-Tiling</label>
+          <label class="toggle"><input type="checkbox" id="enabled" onchange="liveUpdate()" /><span class="slider"></span></label>
+        </div>
+        <div class="row">
+          <label>Open Automatically on Boot</label>
+          <label class="toggle"><input type="checkbox" id="autoStart" onchange="liveUpdate()" /><span class="slider"></span></label>
+        </div>
+        <div class="row">
+          <label>Max Snapped Windows</label>
+          <div class="seg" id="maxWinSeg">
+            <button data-val="2" onclick="setMaxWin(2)">2</button>
+            <button data-val="3" onclick="setMaxWin(3)">3</button>
+            <button data-val="4" onclick="setMaxWin(4)">4</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Layout Style</label>
+          <select id="layoutStyle" onchange="liveUpdate()">
+            <option value="auto">Auto (2-Split / 3-Master / 4-Grid)</option>
+            <option value="master-stack">Master + Stack</option>
+            <option value="columns">Vertical Columns</option>
+            <option value="rows">Horizontal Rows</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Padding &amp; Gaps</h2>
+        <div class="row">
+          <label>Inner Gap (between windows)</label>
+          <input type="range" id="innerGap" min="0" max="48" oninput="liveUpdate()" />
+          <span class="val" id="innerGapVal">12px</span>
+        </div>
+        <div class="row">
+          <label>Uniform Outer Padding</label>
+          <input type="range" id="uniformPad" min="0" max="64" oninput="setUniformPad(this.value)" />
+          <span class="val" id="uniformPadVal">12px</span>
+        </div>
+        <div class="grid-2">
+          <div class="row">
+            <label>Top</label>
+            <input type="range" id="padTop" min="0" max="64" oninput="liveUpdate()" />
+            <span class="val" id="padTopVal">12px</span>
+          </div>
+          <div class="row">
+            <label>Bottom</label>
+            <input type="range" id="padBottom" min="0" max="64" oninput="liveUpdate()" />
+            <span class="val" id="padBottomVal">12px</span>
+          </div>
+          <div class="row">
+            <label>Left</label>
+            <input type="range" id="padLeft" min="0" max="64" oninput="liveUpdate()" />
+            <span class="val" id="padLeftVal">12px</span>
+          </div>
+          <div class="row">
+            <label>Right</label>
+            <input type="range" id="padRight" min="0" max="64" oninput="liveUpdate()" />
+            <span class="val" id="padRightVal">12px</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Corners &amp; Active Border</h2>
+        <div class="row">
+          <label>Window Corner Radius (Win 11)</label>
+          <select id="cornerRadius" onchange="liveUpdate()">
+            <option value="round">Rounded (Default)</option>
+            <option value="small">Small Round</option>
+            <option value="none">Sharp (0px)</option>
+            <option value="default">System Default</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Active Window Border</label>
+          <label class="toggle"><input type="checkbox" id="borderEnabled" onchange="liveUpdate()" /><span class="slider"></span></label>
+        </div>
+        <div class="row">
+          <label>Border Width</label>
+          <input type="range" id="borderWidth" min="1" max="12" oninput="liveUpdate()" />
+          <span class="val" id="borderWidthVal">3px</span>
+        </div>
+        <div class="row">
+          <label>Border Corner Radius</label>
+          <input type="range" id="borderRadius" min="0" max="24" oninput="liveUpdate()" />
+          <span class="val" id="borderRadiusVal">10px</span>
+        </div>
+        <div class="row">
+          <label>Active Color / Inactive Color</label>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="color" id="borderColor" oninput="liveUpdate()" />
+            <input type="color" id="inactiveColor" oninput="liveUpdate()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Snap Presets</h2>
+        <div class="chips" id="presetChips" style="margin-top:0; margin-bottom:10px;"></div>
+        <div class="row" style="margin-bottom:0;">
+          <input type="text" id="newPresetName" placeholder="Preset name (e.g. Streaming)" style="flex:1" />
+          <button class="btn btn-secondary" onclick="savePreset()">Save Current</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Layout Preview</h2>
+        <div class="preview-box" id="previewBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>Floating Apps (Excluded from Auto-Snap)</h2>
+        <div class="subtitle" style="margin-bottom:10px;">Toggle apps like Spotify or music players to keep them floating instead of snapping.</div>
+        <div class="row">
+          <input type="text" id="newFloat" placeholder="e.g. Spotify.exe or vlc.exe" style="flex:1" />
+          <button class="btn btn-secondary" onclick="addFloat()">Float App</button>
+        </div>
+        <div class="chips" id="floatChips"></div>
+        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+          <span class="subtitle">Currently Open Windows (toggle Float / Auto-Snap)</span>
+          <button class="btn btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="loadWindows()">Refresh</button>
+        </div>
+        <div class="win-list" id="winList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Keyboard Shortcuts</h2>
+        <div class="row"><span>Toggle Tiling</span><span class="kbd">Alt + Shift + T</span></div>
+        <div class="row"><span>Float / Unfloat Focused App</span><span class="kbd">Alt + Shift + F</span></div>
+        <div class="row"><span>Retile All</span><span class="kbd">Alt + Shift + R</span></div>
+        <div class="row"><span>Cycle Layout Style</span><span class="kbd">Alt + Shift + Space</span></div>
+        <div class="row"><span>Max 2 / 3 / 4 Windows</span><span class="kbd">Alt + Shift + 2 / 3 / 4</span></div>
+        <div class="row"><span>Focus Prev / Next</span><span class="kbd">Alt + Shift + Left / Right</span></div>
+        <div class="row"><span>Swap Window Order</span><span class="kbd">Alt + Shift + Up / Down</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let cfg = null;
+    let debounceTimer = null;
+
+    async function loadConfig() {
+      const res = await fetch('/api/config');
+      cfg = await res.json();
+      syncUI();
+      renderPreview();
+    }
+
+    async function loadWindows() {
+      const res = await fetch('/api/windows');
+      const wins = await res.json();
+      const el = document.getElementById('winList');
+      el.innerHTML = '';
+      (wins || []).forEach(w => {
+        const div = document.createElement('div');
+        div.className = 'win-item';
+        const isFloat = !!w.floating;
+        const badgeStyle = isFloat
+          ? 'background:rgba(245,158,11,.18); color:#fbbf24; border:1px solid rgba(245,158,11,.4);'
+          : 'background:rgba(34,197,94,.15); color:#4ade80; border:1px solid rgba(34,197,94,.35);';
+        const btnText = isFloat ? 'Floating (Click to Snap)' : 'Auto-Snap (Click to Float)';
+        div.innerHTML = `<span title="${escapeHtml(w.title)}"><b>${escapeHtml(w.process)}</b> — ${escapeHtml(w.title)}</span>
+          <button class="btn" style="padding:3px 9px;font-size:11px;${badgeStyle}" onclick="toggleFloat('${escapeHtml(w.process)}')">${btnText}</button>`;
+        el.appendChild(div);
+      });
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function syncUI() {
+      document.getElementById('enabled').checked = cfg.enabled;
+      document.getElementById('autoStart').checked = cfg.autoStart;
+      document.getElementById('layoutStyle').value = cfg.layoutStyle;
+      document.getElementById('innerGap').value = cfg.innerGap;
+      document.getElementById('innerGapVal').textContent = cfg.innerGap + 'px';
+
+      document.getElementById('padTop').value = cfg.outerPadding.top;
+      document.getElementById('padBottom').value = cfg.outerPadding.bottom;
+      document.getElementById('padLeft').value = cfg.outerPadding.left;
+      document.getElementById('padRight').value = cfg.outerPadding.right;
+      document.getElementById('padTopVal').textContent = cfg.outerPadding.top + 'px';
+      document.getElementById('padBottomVal').textContent = cfg.outerPadding.bottom + 'px';
+      document.getElementById('padLeftVal').textContent = cfg.outerPadding.left + 'px';
+      document.getElementById('padRightVal').textContent = cfg.outerPadding.right + 'px';
+      document.getElementById('uniformPad').value = cfg.outerPadding.top;
+      document.getElementById('uniformPadVal').textContent = cfg.outerPadding.top + 'px';
+
+      document.getElementById('cornerRadius').value = cfg.cornerRadius;
+      document.getElementById('borderEnabled').checked = cfg.border.enabled;
+      document.getElementById('borderWidth').value = cfg.border.width;
+      document.getElementById('borderWidthVal').textContent = cfg.border.width + 'px';
+      document.getElementById('borderRadius').value = cfg.border.radius;
+      document.getElementById('borderRadiusVal').textContent = cfg.border.radius + 'px';
+      document.getElementById('borderColor').value = cfg.border.color;
+      document.getElementById('inactiveColor').value = cfg.border.inactiveColor;
+
+      document.querySelectorAll('#maxWinSeg button').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.val) === cfg.maxWindows);
+      });
+
+      const fChips = document.getElementById('floatChips');
+      fChips.innerHTML = '';
+      (cfg.floatApps || []).forEach((app) => {
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.innerHTML = `${escapeHtml(app)} <button title="Resume auto-snap" onclick="toggleFloat('${escapeHtml(app)}')">&times;</button>`;
+        fChips.appendChild(span);
+      });
+
+      const pChips = document.getElementById('presetChips');
+      pChips.innerHTML = '';
+      (cfg.presets || []).forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-secondary';
+        btn.style.padding = '5px 10px';
+        btn.style.fontSize = '12px';
+        btn.textContent = p.name;
+        btn.onclick = () => applyPreset(idx);
+        pChips.appendChild(btn);
+      });
+    }
+
+    function readUI() {
+      cfg.enabled = document.getElementById('enabled').checked;
+      cfg.autoStart = document.getElementById('autoStart').checked;
+      cfg.layoutStyle = document.getElementById('layoutStyle').value;
+      cfg.innerGap = Number(document.getElementById('innerGap').value);
+      cfg.outerPadding = {
+        top: Number(document.getElementById('padTop').value),
+        bottom: Number(document.getElementById('padBottom').value),
+        left: Number(document.getElementById('padLeft').value),
+        right: Number(document.getElementById('padRight').value),
+      };
+      cfg.cornerRadius = document.getElementById('cornerRadius').value;
+      cfg.border = {
+        enabled: document.getElementById('borderEnabled').checked,
+        width: Number(document.getElementById('borderWidth').value),
+        radius: Number(document.getElementById('borderRadius').value),
+        color: document.getElementById('borderColor').value,
+        inactiveColor: document.getElementById('inactiveColor').value,
+      };
+    }
+
+    function setMaxWin(n) {
+      cfg.maxWindows = n;
+      syncUI();
+      liveUpdate();
+    }
+
+    function setUniformPad(v) {
+      const n = Number(v);
+      cfg.outerPadding = { top: n, right: n, bottom: n, left: n };
+      syncUI();
+      liveUpdate();
+    }
+
+    function liveUpdate() {
+      readUI();
+      syncUI();
+      renderPreview();
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => saveConfig(false), 80);
+    }
+
+    async function saveConfig(persist) {
+      readUI();
+      await fetch('/api/config?persist=' + (persist ? 'true' : 'false'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cfg),
+      });
+      if (persist) {
+        const st = document.getElementById('status');
+        st.textContent = 'Saved!';
+        st.classList.add('show');
+        setTimeout(() => st.classList.remove('show'), 1800);
+      }
+    }
+
+    async function retileNow() {
+      await fetch('/api/retile', { method: 'POST' });
+    }
+
+    async function resetDefaults() {
+      const res = await fetch('/api/reset', { method: 'POST' });
+      cfg = await res.json();
+      syncUI();
+      renderPreview();
+    }
+
+    function addFloat() {
+      const inp = document.getElementById('newFloat');
+      const v = inp.value.trim();
+      if (!v) return;
+      toggleFloat(v);
+      inp.value = '';
+    }
+
+    async function toggleFloat(proc) {
+      const res = await fetch('/api/float/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ process: proc }),
+      });
+      const data = await res.json();
+      if (data.config) {
+        cfg = data.config;
+        syncUI();
+      }
+      loadWindows();
+    }
+
+    function applyPreset(idx) {
+      const p = (cfg.presets || [])[idx];
+      if (!p) return;
+      cfg.maxWindows = p.maxWindows;
+      cfg.layoutStyle = p.layoutStyle;
+      cfg.outerPadding = { ...p.outerPadding };
+      cfg.innerGap = p.innerGap;
+      cfg.cornerRadius = p.cornerRadius;
+      cfg.border = { ...p.border };
+      syncUI();
+      renderPreview();
+      saveConfig(true);
+    }
+
+    function savePreset() {
+      const inp = document.getElementById('newPresetName');
+      const name = inp.value.trim();
+      if (!name) return;
+      readUI();
+      cfg.presets = cfg.presets || [];
+      cfg.presets.push({
+        name,
+        maxWindows: cfg.maxWindows,
+        layoutStyle: cfg.layoutStyle,
+        outerPadding: { ...cfg.outerPadding },
+        innerGap: cfg.innerGap,
+        cornerRadius: cfg.cornerRadius,
+        border: { ...cfg.border },
+      });
+      inp.value = '';
+      syncUI();
+      saveConfig(true);
+    }
+
+    function renderPreview() {
+      const box = document.getElementById('previewBox');
+      box.innerHTML = '';
+      const W = box.clientWidth || 360;
+      const H = box.clientHeight || 225;
+      const scale = W / 1920;
+
+      const pad = {
+        top: cfg.outerPadding.top * scale,
+        right: cfg.outerPadding.right * scale,
+        bottom: cfg.outerPadding.bottom * scale,
+        left: cfg.outerPadding.left * scale,
+      };
+      const gap = cfg.innerGap * scale;
+      const n = cfg.maxWindows;
+      const style = cfg.layoutStyle;
+
+      const ux = pad.left, uy = pad.top;
+      const uw = W - pad.left - pad.right;
+      const uh = H - pad.top - pad.bottom;
+
+      let rects = [];
+      if (style === 'columns' || (style === 'auto' && n === 2)) {
+        const cw = (uw - gap * (n - 1)) / n;
+        for (let i = 0; i < n; i++) rects.push({ x: ux + i * (cw + gap), y: uy, w: cw, h: uh });
+      } else if (style === 'rows') {
+        const rh = (uh - gap * (n - 1)) / n;
+        for (let i = 0; i < n; i++) rects.push({ x: ux, y: uy + i * (rh + gap), w: uw, h: rh });
+      } else if (style === 'master-stack' || (style === 'auto' && n === 3)) {
+        const mw = (uw - gap) / 2;
+        rects.push({ x: ux, y: uy, w: mw, h: uh });
+        const sh = (uh - gap * (n - 2)) / (n - 1);
+        for (let i = 0; i < n - 1; i++) rects.push({ x: ux + mw + gap, y: uy + i * (sh + gap), w: mw, h: sh });
+      } else {
+        const cw = (uw - gap) / 2, rh = (uh - gap) / 2;
+        rects = [
+          { x: ux, y: uy, w: cw, h: rh },
+          { x: ux + cw + gap, y: uy, w: cw, h: rh },
+          { x: ux, y: uy + rh + gap, w: cw, h: rh },
+          { x: ux + cw + gap, y: uy + rh + gap, w: cw, h: rh },
+        ];
+      }
+
+      rects.forEach((r, idx) => {
+        const d = document.createElement('div');
+        d.className = 'preview-win' + (idx === 0 ? ' focused' : '');
+        d.style.left = r.x + 'px';
+        d.style.top = r.y + 'px';
+        d.style.width = Math.max(8, r.w) + 'px';
+        d.style.height = Math.max(8, r.h) + 'px';
+        d.style.borderRadius = (cfg.cornerRadius === 'none' ? 0 : cfg.border.radius * 0.6) + 'px';
+        if (idx === 0 && cfg.border.enabled) {
+          d.style.border = `${Math.max(1, cfg.border.width * 0.6)}px solid ${cfg.border.color}`;
+        }
+        d.textContent = 'Window ' + (idx + 1);
+        box.appendChild(d);
+      });
+    }
+
+    loadConfig().then(loadWindows);
+  </script>
+</body>
+</html>

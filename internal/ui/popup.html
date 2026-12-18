@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameFlow Quick Settings</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --subtle: #f3f4f6;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #111111;
+      --primary-text: #ffffff;
+      --green: #16a34a;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 14px;
+      font-size: 12.5px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 10px; }
+    .icon-badge {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--subtle); border: 1px solid var(--border);
+      display: grid; place-items: center; font-weight: 800; color: var(--text); font-size: 12px;
+    }
+    .title { font-weight: 700; font-size: 14px; color: var(--text); }
+    .sub { font-size: 11px; color: var(--muted); }
+
+    .sec-title {
+      font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: var(--subtle); padding: 3px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .seg button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 0; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--card); color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .layout-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px;
+    }
+    .l-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 4px; text-align: center; cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 500;
+    }
+    .l-card.active {
+      border-color: var(--primary); color: var(--text); background: var(--subtle); font-weight: 600;
+    }
+    .l-icon {
+      height: 18px; margin: 0 auto 4px; width: 26px; display: grid; gap: 2px;
+    }
+    .l-icon span { background: currentColor; border-radius: 2px; opacity: .8; }
+
+    .slider-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-row label { width: 88px; color: var(--text); font-size: 12px; font-weight: 500; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--primary); cursor: pointer; }
+    .slider-row .val { width: 36px; text-align: right; color: var(--muted); font-weight: 600; font-size: 11.5px; }
+
+    /* Minimalist black/white pill toggle from reference UI */
+    .switch {
+      position: relative; width: 36px; height: 20px; display: inline-block; flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .knob {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #e5e7eb; border-radius: 999px; transition: .18s;
+    }
+    .knob:before {
+      position: absolute; content: ""; height: 14px; width: 14px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: .18s;
+      box-shadow: 0 1px 2px rgba(0,0,0,.15);
+    }
+    .switch input:checked + .knob { background: var(--primary); }
+    .switch input:checked + .knob:before { transform: translateX(16px); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: var(--subtle); border: 1px solid var(--border); color: var(--text);
+      padding: 4px 10px; border-radius: 8px; font-size: 11.5px; cursor: pointer; font-weight: 500;
+    }
+    .chip:hover { border-color: var(--primary); }
+
+    .app-list {
+      max-height: 116px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+    }
+    .app-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--subtle); padding: 6px 10px; border-radius: 10px; font-size: 11.5px;
+    }
+    .app-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 195px; }
+    .badge-mini {
+      border-radius: 999px; padding: 3px 9px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .badge-snap { color: var(--green); }
+    .badge-float { color: var(--amber); border-color: #fde68a; background: #fffbeb; }
+
+    .footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px;
+    }
+    .btn {
+      border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border: none; flex: 1; }
+    .btn-sec { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn:hover { opacity: .9; }
+    input[type="color"] {
+      width: 24px; height: 22px; border: 1px solid var(--border); border-radius: 6px;
+      background: transparent; padding: 0; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" style="padding: 12px 14px;">
+    <div class="header" style="margin-bottom:0;">
+      <div class="title-wrap">
+        <div class="icon-badge">FF</div>
+        <div>
+          <div class="title">FrameFlow</div>
+          <div class="sub" id="statusText">Auto-tiling active</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <label class="switch" title="Enable/Pause Auto-Tiling">
+          <input type="checkbox" id="enabledToggle" onchange="toggleEnabled()" />
+          <span class="knob"></span>
+        </label>
+        <button class="btn-sec" style="padding:5px 10px; border-radius:8px; font-size:11px; font-weight:600; cursor:pointer;" onclick="openFull()">Full UI</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Max Windows &amp; Layout</div>
+    <div class="seg" id="maxSeg">
+      <button data-v="2" onclick="setMax(2)">2 Max</button>
+      <button data-v="3" onclick="setMax(3)">3 Max</button>
+      <button data-v="4" onclick="setMax(4)">4 Max</button>
+    </div>
+    <div class="layout-grid" id="layoutGrid">
+      <div class="l-card" data-s="auto" onclick="setStyle('auto')">
+        <div class="l-icon" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;"><span></span><span></span><span></span><span></span></div>
+        Auto
+      </div>
+      <div class="l-card" data-s="master-stack" onclick="setStyle('master-stack')">
+        <div class="l-icon" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;"><span style="grid-row:span 2"></span><span></span><span></span></div>
+        Master
+      </div>
+      <div class="l-card" data-s="columns" onclick="setStyle('columns')">
+        <div class="l-icon" style="grid-template-columns:1fr 1fr 1fr;"><span></span><span></span><span></span></div>
+        Cols
+      </div>
+      <div class="l-card" data-s="rows" onclick="setStyle('rows')">
+        <div class="l-icon" style="grid-template-rows:1fr 1fr 1fr;"><span></span><span></span><span></span></div>
+        Rows
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">
+      <span>Spacing &amp; Border</span>
+      <input type="color" id="borderColor" title="Active border color" oninput="liveSave()" />
+    </div>
+    <div class="slider-row">
+      <label>Outer Padding</label>
+      <input type="range" id="pad" min="0" max="48" oninput="liveSave()" />
+      <span class="val" id="padVal">12px</span>
+    </div>
+    <div class="slider-row">
+      <label>Inner Gap</label>
+      <input type="range" id="gap" min="0" max="40" oninput="liveSave()" />
+      <span class="val" id="gapVal">12px</span>
+    </div>
+    <div class="slider-row">
+      <label>Border Width</label>
+      <input type="range" id="bw" min="1" max="10" oninput="liveSave()" />
+      <span class="val" id="bwVal">3px</span>
+    </div>
+    <div class="slider-row">
+      <label>Corner Radius</label>
+      <input type="range" id="br" min="0" max="20" oninput="liveSave()" />
+      <span class="val" id="brVal">10px</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Presets</div>
+    <div class="chips" id="presets"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">
+      <span>Open Apps (Snap vs Float)</span>
+      <span style="cursor:pointer; color:var(--text);" onclick="loadApps()">Refresh</span>
+    </div>
+    <div class="app-list" id="appList"></div>
+  </div>
+
+  <div class="footer">
+    <label style="display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); cursor:pointer;">
+      <label class="switch" style="width:32px; height:18px;">
+        <input type="checkbox" id="autoStart" onchange="liveSave(true)" />
+        <span class="knob"></span>
+      </label>
+      Boot Start
+    </label>
+    <button class="btn btn-sec" onclick="retile()">Retile</button>
+    <button class="btn btn-primary" onclick="save(true)">Save</button>
+  </div>
+
+  <script>
+    let cfg = null;
+    let t = null;
+
+    async function init() {
+      const res = await fetch('/api/config');
+      cfg = await res.json();
+      sync();
+      loadApps();
+    }
+
+    async function loadApps() {
+      const res = await fetch('/api/windows');
+      const wins = await res.json();
+      const el = document.getElementById('appList');
+      el.innerHTML = '';
+      (wins || []).forEach(w => {
+        const d = document.createElement('div');
+        d.className = 'app-row';
+        const isF = !!w.floating;
+        d.innerHTML = `<span class="app-name" title="${esc(w.title)}"><b>${esc(w.process)}</b></span>
+          <button class="badge-mini ${isF ? 'badge-float' : 'badge-snap'}" onclick="toggleFloat('${esc(w.process)}')">${isF ? 'Floating' : 'Auto-Snap'}</button>`;
+        el.appendChild(d);
+      });
+    }
+
+    function esc(s) {
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function sync() {
+      document.getElementById('enabledToggle').checked = cfg.enabled;
+      document.getElementById('statusText').textContent = cfg.enabled ? 'Auto-tiling active' : 'Tiling paused';
+
+      document.querySelectorAll('#maxSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.v) === cfg.maxWindows));
+      document.querySelectorAll('#layoutGrid .l-card').forEach(c => c.classList.toggle('active', c.dataset.s === cfg.layoutStyle));
+
+      document.getElementById('pad').value = cfg.outerPadding.top;
+      document.getElementById('padVal').textContent = cfg.outerPadding.top + 'px';
+      document.getElementById('gap').value = cfg.innerGap;
+      document.getElementById('gapVal').textContent = cfg.innerGap + 'px';
+      document.getElementById('bw').value = cfg.border.width;
+      document.getElementById('bwVal').textContent = cfg.border.width + 'px';
+      document.getElementById('br').value = cfg.border.radius;
+      document.getElementById('brVal').textContent = cfg.border.radius + 'px';
+      document.getElementById('borderColor').value = cfg.border.color;
+      document.getElementById('autoStart').checked = cfg.autoStart;
+
+      const pc = document.getElementById('presets');
+      pc.innerHTML = '';
+      (cfg.presets || []).forEach((p) => {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = p.name;
+        b.onclick = () => {
+          cfg.maxWindows = p.maxWindows;
+          cfg.layoutStyle = p.layoutStyle;
+          cfg.outerPadding = { ...p.outerPadding };
+          cfg.innerGap = p.innerGap;
+          cfg.cornerRadius = p.cornerRadius;
+          cfg.border = { ...p.border };
+          sync();
+          save(true);
+        };
+        pc.appendChild(b);
+      });
+    }
+
+    function toggleEnabled() {
+      cfg.enabled = document.getElementById('enabledToggle').checked;
+      sync();
+      save(true);
+    }
+    function setMax(n) { cfg.maxWindows = n; sync(); liveSave(); }
+    function setStyle(s) { cfg.layoutStyle = s; sync(); liveSave(); }
+
+    function liveSave(persistNow = false) {
+      const p = Number(document.getElementById('pad').value);
+      cfg.outerPadding = { top: p, right: p, bottom: p, left: p };
+      cfg.innerGap = Number(document.getElementById('gap').value);
+      cfg.border.width = Number(document.getElementById('bw').value);
+      cfg.border.radius = Number(document.getElementById('br').value);
+      cfg.border.color = document.getElementById('borderColor').value;
+      cfg.autoStart = document.getElementById('autoStart').checked;
+      sync();
+      clearTimeout(t);
+      t = setTimeout(() => save(persistNow), 70);
+    }
+
+    async function save(persist) {
+      await fetch('/api/config?persist=' + (persist ? 'true' : 'false'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cfg),
+      });
+    }
+
+    async function toggleFloat(proc) {
+      const res = await fetch('/api/float/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ process: proc }),
+      });
+      const d = await res.json();
+      if (d.config) cfg = d.config;
+      loadApps();
+    }
+
+    function retile() { fetch('/api/retile', { method: 'POST' }); }
+    function openFull() { window.open('/', '_blank'); }
+
+    init();
+  </script>
+</body>
+</html>
